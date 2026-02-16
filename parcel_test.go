@@ -41,11 +41,14 @@ func TestAddGetDelete(t *testing.T) {
 	// get
 	stored, err := store.Get(id)
 	require.NoError(t, err)
+
+	// сравниваем Number отдельно
 	require.Equal(t, id, stored.Number)
-	require.Equal(t, parcel.Client, stored.Client)
-	require.Equal(t, parcel.Status, stored.Status)
-	require.Equal(t, parcel.Address, stored.Address)
-	require.Equal(t, parcel.CreatedAt, stored.CreatedAt)
+
+	// для сравнения остальных полей временно присваиваем Number
+	expectedParcel := parcel
+	expectedParcel.Number = id
+	require.Equal(t, expectedParcel, stored)
 
 	// delete
 	err = store.Delete(id)
@@ -146,9 +149,7 @@ func TestGetByClient(t *testing.T) {
 		expected, ok := parcelMap[parcel.Number]
 		require.True(t, ok, "посылка %d не найдена", parcel.Number)
 
-		require.Equal(t, expected.Client, parcel.Client)
-		require.Equal(t, expected.Status, parcel.Status)
-		require.Equal(t, expected.Address, parcel.Address)
-		require.Equal(t, expected.CreatedAt, parcel.CreatedAt)
+		// Сравниваем всю структуру целиком
+		require.Equal(t, expected, parcel)
 	}
 }
